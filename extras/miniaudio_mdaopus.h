@@ -112,15 +112,29 @@ miniaudio's dev-0.12 branch reworked the interfaces this backend implements: a d
 cursor and length through a single onProp callback and reports its size and destructor, the decoding backend vtable gained
 onInfo and dropped the file entry points (miniaudio opens files itself and hands over read/seek/tell callbacks), and the
 seek origins were renamed. MA_DATA_SOURCE_GET_DATA_FORMAT only exists there, which is how the two are told apart.
+
+Later dev-0.12 (commit 58f96bcd, "API CHANGE: Add ma_data_source_read_pcm_frames_ex()") gave the data source onRead a
+fifth parameter, ma_data_source_break_type* pBreakType. There is no macro to test for it (it is an enum), so on dev-0.12
+the new signature is assumed: dev-0.12 older than that commit is not supported. The parameter is left alone, as
+miniaudio's docs say most backends may: a short read or MA_AT_END is turned into ma_data_source_break_type_end by
+miniaudio itself, and Opus has no loop points of its own to report.
 */
 #if defined(MA_DATA_SOURCE_GET_DATA_FORMAT)
     #define MA_MDAOPUS_DEV_0_12
 #endif
 
+#if defined(MA_MDAOPUS_DEV_0_12)
+static ma_result ma_mdaopus_ds_read(ma_data_source* pDataSource, void* pFramesOut, ma_uint64 frameCount, ma_uint64* pFramesRead, ma_data_source_break_type* pBreakType)
+{
+    (void)pBreakType;
+    return ma_mdaopus_read_pcm_frames((ma_mdaopus*)pDataSource, pFramesOut, frameCount, pFramesRead);
+}
+#else
 static ma_result ma_mdaopus_ds_read(ma_data_source* pDataSource, void* pFramesOut, ma_uint64 frameCount, ma_uint64* pFramesRead)
 {
     return ma_mdaopus_read_pcm_frames((ma_mdaopus*)pDataSource, pFramesOut, frameCount, pFramesRead);
 }
+#endif
 
 static ma_result ma_mdaopus_ds_seek(ma_data_source* pDataSource, ma_uint64 frameIndex)
 {
