@@ -1,0 +1,36 @@
+# Build output
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.a
+*.dll
+*.so
+*.dylib
+*.dSYM/
+/mda_opus_decode
+/mda_opus_seek_test
+/mda_opus_play
+
+# Test data and output
+*.opus
+*.wav
+*.ogg
+*.flac
+*.mp3
+*.bit
+*.dec
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

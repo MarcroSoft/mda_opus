@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Vendored third-party code is kept byte-for-byte as upstream ships it.
+external/** -text
